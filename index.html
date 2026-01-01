@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Happy New Year Gift 🎉</title>
+
+<style>
+body{
+  margin:0;
+  overflow:hidden;
+  font-family:Arial, sans-serif;
+  background:#000;
+}
+
+/* FULL PAGE BACKGROUND */
+#gift{
+  position:relative;
+  width:100vw;
+  height:100vh;
+  background-image:url("https://images.unsplash.com/photo-1513151233558-d860c5398176");
+  background-size:cover;
+  background-position:center;
+}
+
+/* DARK OVERLAY */
+#overlay{
+  position:absolute;
+  inset:0;
+  background:rgba(0,0,0,0.55);
+  z-index:2;
+}
+
+/* START SCREEN */
+#start{
+  position:absolute;
+  inset:0;
+  z-index:5;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  flex-direction:column;
+  color:white;
+  text-align:center;
+  background:rgba(0,0,0,0.7);
+  cursor:pointer;
+}
+#start h1{
+  font-size:26px;
+  animation:pulse 1.5s infinite;
+}
+@keyframes pulse{
+  0%{transform:scale(1)}
+  50%{transform:scale(1.1)}
+  100%{transform:scale(1)}
+}
+
+/* CONTENT */
+.content{
+  position:absolute;
+  inset:0;
+  z-index:3;
+  display:none;
+  color:white;
+  text-align:center;
+}
+
+h2{
+  margin-top:35vh;
+  font-size:40px;
+  text-shadow:0 0 20px #00ffcc;
+}
+
+p{
+  font-size:20px;
+  margin:10px 0;
+}
+
+.signature{
+  margin-top:20px;
+  font-size:18px;
+  opacity:0.9;
+}
+
+/* FIREWORKS */
+canvas{
+  position:absolute;
+  inset:0;
+  z-index:1;
+}
+</style>
+</head>
+
+<body>
+
+<div id="gift">
+
+  <!-- START -->
+  <div id="start" onclick="openGift()">
+    <h1>🎁 Tap to Open Your New Year Gift 🎆</h1>
+    <p>(Sound On 🔊)</p>
+  </div>
+
+  <!-- FIREWORKS -->
+  <canvas id="fw"></canvas>
+
+  <!-- OVERLAY -->
+  <div id="overlay"></div>
+
+  <!-- TEXT -->
+  <div class="content" id="content">
+    <h2>🎉 Happy New Year 2026 🎉</h2>
+    <p>May this year bring happiness, success & good vibes ✨</p>
+    <p>New beginnings. New dreams. New energy 💫</p>
+    <div class="signature">— From <b>ANKIT ❤️</b></div>
+  </div>
+
+  <!-- MUSIC -->
+  <audio id="music" loop>
+    <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3" type="audio/mp3">
+  </audio>
+
+</div>
+
+<script>
+function openGift(){
+  document.getElementById("start").style.display="none";
+  document.getElementById("content").style.display="block";
+
+  // MUSIC PLAY
+  let m=document.getElementById("music");
+  m.volume=0;
+  m.play();
+  let v=0;
+  let fade=setInterval(()=>{
+    if(v<1){v+=0.05; m.volume=v;}
+    else clearInterval(fade);
+  },200);
+
+  startFW();
+}
+
+/* FIREWORKS */
+const canvas=document.getElementById("fw");
+const ctx=canvas.getContext("2d");
+function resize(){
+  canvas.width=window.innerWidth;
+  canvas.height=window.innerHeight;
+}
+resize();
+window.addEventListener("resize",resize);
+
+let fireworks=[];
+function Firework(){
+  this.x=Math.random()*canvas.width;
+  this.y=canvas.height;
+  this.t=Math.random()*canvas.height/2;
+  this.c=`hsl(${Math.random()*360},100%,60%)`;
+  this.e=false;
+  this.p=[];
+}
+Firework.prototype.u=function(){
+  if(!this.e){
+    this.y-=7;
+    if(this.y<=this.t){
+      this.e=true;
+      for(let i=0;i<45;i++){
+        this.p.push({
+          x:this.x,y:this.y,
+          vx:Math.random()*4-2,
+          vy:Math.random()*4-2,
+          life:60,
+          c:this.c
+        });
+      }
+    }
+  }
+}
+Firework.prototype.d=function(){
+  if(!this.e){
+    ctx.fillStyle=this.c;
+    ctx.fillRect(this.x,this.y,3,3);
+  }else{
+    this.p.forEach(q=>{
+      ctx.fillStyle=q.c;
+      ctx.fillRect(q.x,q.y,2,2);
+    });
+  }
+}
+function startFW(){
+  (function anim(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    if(Math.random()<0.05) fireworks.push(new Firework());
+    fireworks.forEach((f,i)=>{
+      f.u(); f.d();
+      if(f.e){
+        f.p.forEach(q=>{
+          q.x+=q.vx; q.y+=q.vy; q.life--;
+        });
+        f.p=f.p.filter(q=>q.life>0);
+        if(!f.p.length) fireworks.splice(i,1);
+      }
+    });
+    requestAnimationFrame(anim);
+  })();
+}
+</script>
+
+</body>
+</html>
